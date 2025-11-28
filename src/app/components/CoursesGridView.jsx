@@ -102,7 +102,7 @@ const CoursesGridView = ({ search = "" }) => {
           ) : (
             <div className="flex justify-center items-center w-full h-40">
               <p className="text-red-400 text-xl font-semibold text-center">
-                There Must be an Error OR No Course Available
+                No Course Available
               </p>
             </div>
           )}
