@@ -53,11 +53,10 @@ const CareerRecommendations = () => {
   }, [user]);
 
   const getColorByScore = (score) => {
-    const percentage = score * 100;
-
-    if (percentage >= 80) return "bg-purple-500 text-white";
-    if (percentage >= 60) return "bg-purple-400 text-white";
-    if (percentage >= 40) return "bg-purple-300 text-purple-900";
+    // score is now already a percentage (0-100)
+    if (score >= 80) return "bg-purple-500 text-white";
+    if (score >= 60) return "bg-purple-400 text-white";
+    if (score >= 40) return "bg-purple-300 text-purple-900";
     return "bg-purple-200 text-purple-900";
   };
 
@@ -78,7 +77,7 @@ const CareerRecommendations = () => {
         </span>
       </div>
       <div className="w-full md:flex flex-wrap mt-2">
-        {technologies.map((tech, index) => (
+        {technologies?.map((tech, index) => (
           <div  key={index} className="w-full md:w-1/2  my-2">
             <div
            
@@ -124,16 +123,16 @@ const CareerRecommendations = () => {
         <div className="flex justify-between items-center">
           <div className="flex items-center">
             <Briefcase className="mr-3" />
-            <h2 className="text-2xl font-bold">{careerPath.career}</h2>
+            <h2 className="text-2xl font-bold">{careerPath?.career || "Career Path"}</h2>
           </div>
           <div className="flex items-center">
             <div
               className={`px-3 py-1 rounded-full mr-4 ${getColorByScore(
-                careerPath.matchScore
+                careerPath?.matchScore || 0
               )}`}
             >
               <span className="font-bold">
-                {Math.round(careerPath.matchScore * 100)}%
+                {Math.round(careerPath?.matchScore * 100)}%
               </span>{" "}
               Match
             </div>
@@ -148,7 +147,7 @@ const CareerRecommendations = () => {
             <h3 className="text-purple-800 font-semibold text-lg mb-2">
               Why This Matches You
             </h3>
-            <p className="text-gray-700">{careerPath.reasonForMatch}</p>
+            <p className="text-gray-700">{careerPath?.reasonForMatch || "Based on your assessment results"}</p>
           </div>
 
           {/* Industry Outlook */}
@@ -159,23 +158,23 @@ const CareerRecommendations = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <div className="bg-white rounded p-3 border border-purple-100">
                 <div className="text-purple-600 font-medium">Growth Rate</div>
-                <div>{careerPath.industryOutlook.growthRate}</div>
+                <div>{careerPath?.industryOutlook?.growthRate || "Positive growth outlook"}</div>
               </div>
               <div className="bg-white rounded p-3 border border-purple-100">
                 <div className="text-purple-600 font-medium">Market Demand</div>
-                <div>{careerPath.industryOutlook.marketDemand}</div>
+                <div>{careerPath?.industryOutlook?.marketDemand || "Strong market demand"}</div>
               </div>
             </div>
             <div className="bg-white rounded p-3 border border-purple-100 mb-4">
               <div className="text-purple-600 font-medium">
                 Future Prospects
               </div>
-              <div>{careerPath.industryOutlook.futureProspects}</div>
+              <div>{careerPath?.industryOutlook?.futureProspects || "Excellent future prospects"}</div>
             </div>
 
             <h4 className="text-purple-700 font-medium mb-2">Top Recruiters</h4>
             <div className="grid grid-cols-1 gap-3">
-              {careerPath.industryOutlook.topRecruiters.map(
+              {careerPath?.industryOutlook?.topRecruiters?.map(
                 (recruiter, index) => (
                   <div
                     key={index}
@@ -183,14 +182,14 @@ const CareerRecommendations = () => {
                   >
                     <div className="flex justify-between">
                       <span className="text-purple-600 font-medium">
-                        {recruiter.type}
+                        {recruiter?.type || "Recruiter"}
                       </span>
                       <span className="text-purple-800">
-                        {recruiter.averagePackage}
+                        {recruiter?.averagePackage || "Competitive package"}
                       </span>
                     </div>
                     <div className="flex flex-wrap mt-2">
-                      {recruiter.companies.map((company, idx) => (
+                      {recruiter?.companies?.map((company, idx) => (
                         <span
                           key={idx}
                           className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded mr-2 mb-1"
@@ -211,7 +210,7 @@ const CareerRecommendations = () => {
               Specialized Sub-fields
             </h3>
             <div className="space-y-4">
-              {careerPath.subFields.map((subfield, index) => (
+              {careerPath?.subFields?.map((subfield, index) => (
                 <div
                   key={index}
                   className="border border-purple-200 rounded-lg overflow-hidden"
@@ -220,26 +219,26 @@ const CareerRecommendations = () => {
                     className="bg-purple-100 p-4 cursor-pointer flex justify-between items-center"
                     onClick={() =>
                       setExpandedSubfield(
-                        expandedSubfield === `${careerPath.career}-${index}`
+                        expandedSubfield === `${careerPath?.career || "career"}-${index}`
                           ? null
-                          : `${careerPath.career}-${index}`
+                          : `${careerPath?.career || "career"}-${index}`
                       )
                     }
                   >
                     <h4 className="font-medium text-purple-900">
-                      {subfield.name}
+                      {subfield?.name || "Subfield"}
                     </h4>
-                    {expandedSubfield === `${careerPath.career}-${index}` ? (
+                    {expandedSubfield === `${careerPath?.career || "career"}-${index}` ? (
                       <ChevronUp size={20} className="text-purple-700" />
                     ) : (
                       <ChevronDown size={20} className="text-purple-700" />
                     )}
                   </div>
 
-                  {expandedSubfield === `${careerPath.career}-${index}` && (
+                  {expandedSubfield === `${careerPath?.career || "career"}-${index}` && (
                     <div className="p-4">
                       <p className="text-gray-700 mb-4">
-                        {subfield.description}
+                        {subfield?.description || "No description available"}
                       </p>
 
                       {/* Current Trends */}
@@ -249,7 +248,7 @@ const CareerRecommendations = () => {
                           Trends
                         </h5>
                         <ul className="list-disc list-inside space-y-1 text-gray-700">
-                          {subfield.currentTrends.map((trend, idx) => (
+                          {subfield?.currentTrends?.map((trend, idx) => (
                             <li key={idx}>{trend}</li>
                           ))}
                         </ul>
@@ -265,7 +264,7 @@ const CareerRecommendations = () => {
                           <h6 className="text-purple-600 text-sm font-medium mb-2">
                             Technical Skills
                           </h6>
-                          {subfield.requiredSkills.technical.map(
+                          {subfield?.requiredSkills?.technical?.map(
                             (skill, idx) => (
                               <SkillBadge key={idx} {...skill} />
                             )
@@ -277,7 +276,7 @@ const CareerRecommendations = () => {
                             Soft Skills
                           </h6>
                           <div className="flex flex-wrap">
-                            {subfield.requiredSkills.soft.map((skill, idx) => (
+                            {subfield?.requiredSkills?.soft?.map((skill, idx) => (
                               <span
                                 key={idx}
                                 className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm mr-2 mb-2"
@@ -296,9 +295,9 @@ const CareerRecommendations = () => {
                           Courses
                         </h5>
                         <ul className="list-disc list-inside space-y-1 text-gray-700">
-                          {subfield.preparationResources.courses.map(
+                          {subfield?.preparationResources?.courses?.map(
                             (course, idx) => (
-                              <li key={idx}>{course.name}</li>
+                              <li key={idx}>{course?.name || "Course"}</li>
                             )
                           )}
                         </ul>
@@ -481,7 +480,7 @@ const CareerRecommendations = () => {
               Tips for Balance
             </h4>
             <ul className="list-disc list-inside space-y-2 text-gray-700">
-              {recommendations.additionalInsights.workLifeBalance.tips.map(
+              {recommendations?.additionalInsights?.workLifeBalance?.tips?.map(
                 (tip, index) => (
                   <li key={index}>{tip}</li>
                 )
@@ -526,7 +525,7 @@ const CareerRecommendations = () => {
                 Recommendations
               </h2>
 
-              {recommendations.primaryCareerPaths.map((career, index) => (
+              {recommendations?.primaryCareerPaths?.map((career, index) => (
                 <CareerPathCard
                   key={index}
                   careerPath={career}
@@ -546,7 +545,7 @@ const CareerRecommendations = () => {
                 Career Options
               </h2>
 
-              {recommendations.secondaryCareerPaths.map((career, index) => (
+              {recommendations?.secondaryCareerPaths?.map((career, index) => (
                 <CareerPathCard
                   key={index}
                   careerPath={career}

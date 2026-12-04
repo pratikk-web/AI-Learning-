@@ -105,7 +105,7 @@ const courseAnalysisSchema = {
 
 // Configure the model
 const model = genAI.getGenerativeModel({
-  model: "gemini-2.0-flash",
+  model: "gemini-2.5-flash", // Using gemini-2.5-flash for better availability and performance
   generationConfig: {
     responseMimeType: "application/json",
     responseSchema: courseAnalysisSchema,

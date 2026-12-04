@@ -497,7 +497,7 @@ const Assessment = () => {
     } finally {
       setIsLoading(false);
     }
-    // router.push("/dashboard/roadmap");
+    // router.push("//dashboard/roadmap");
   };
 
   const handleRetakeAssessment = async () => {
@@ -513,29 +513,81 @@ const Assessment = () => {
       setIsLoading(false);
     }
   };
-  const renderScale = (question) => (
-    <div className="space-y-6">
-      <div className="flex justify-between text-sm text-gray-500">
-        <span>{question.labels[0]}</span>
-        <span>{question.labels[1]}</span>
+  const renderScale = (question) => {
+    const isAcademic =
+      question.question ===
+      "How would you rate your overall academic performance?";
+
+    const isPublicSpeaking =
+      question.question ===
+      "How comfortable are you with public speaking?";
+
+    const academicLabels = {
+      1: "Below 50%",
+      2: "50–60%",
+      3: "60–75%",
+      4: "75–90%",
+      5: "Above 90%",
+    };
+
+    const speakingLabels = {
+      1: "Very Uncomfortable",
+      2: "Slightly Uncomfortable",
+      3: "Neutral",
+      4: "Comfortable",
+      5: "Very Comfortable",
+    };
+
+    return (
+      <div className="space-y-8">
+
+        {/* Min & Max Labels */}
+        <div className="flex justify-between text-sm text-gray-500 font-medium">
+          <span>{question.labels[0]}</span>
+          <span>{question.labels[1]}</span>
+        </div>
+
+        {/* Scale Buttons */}
+        <div className="grid grid-cols-5 gap-4">
+          {question.options.map((option) => {
+            const isSelected = answers[currentQuestion] === option;
+
+            const label =
+              isAcademic
+                ? academicLabels[option]
+                : isPublicSpeaking
+                  ? speakingLabels[option]
+                  : "";
+
+            return (
+              <button
+                key={option}
+                onClick={() => handleAnswer(option)}
+                className={`flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all duration-300 transform text-center
+              ${isSelected
+                    ? "border-violet-600 bg-violet-300 text-white scale-105 shadow-lg shadow-violet-200"
+                    : "border-gray-200 bg-white hover:border-violet-300 hover:bg-violet-50 hover:scale-105"
+                  }`}
+              >
+                {/* Number */}
+                <span className="text-xl font-bold">{option}</span>
+
+                {/* Label */}
+                {label && (
+                  <span
+                    className={`mt-2 text-xs font-medium ${isSelected ? "text-white" : "text-gray-500"
+                      }`}
+                  >
+                    {label}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
-      <div className="flex justify-between gap-4">
-        {question.options.map((option) => (
-          <button
-            key={option}
-            onClick={() => handleAnswer(option)}
-            className={`w-full h-16 rounded-xl border-2 transition-all duration-200 ${
-              answers[currentQuestion] === option
-                ? "border-violet-600 bg-violet-50 text-violet-600"
-                : "border-gray-200 hover:border-violet-200 hover:bg-violet-50"
-            }`}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+    );
+  };
 
   const renderMultiple = (question) => (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

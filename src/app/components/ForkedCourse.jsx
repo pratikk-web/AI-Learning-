@@ -102,6 +102,25 @@ const FrokedCourse = ({ courseData }) => {
     if (confirm("Sure you want to Create Merge Request")) {
       setIsLoading(true);
       try {
+        // Validate the course ID
+        if (!courseId) {
+          toast.error("Original course ID is missing. Please refresh the page.");
+          setIsLoading(false);
+          return;
+        }
+
+        if (!forkedCourseId) {
+          toast.error("Forked course ID is missing. Please refresh the page.");
+          setIsLoading(false);
+          return;
+        }
+
+        console.log("Creating merge request with details:", {
+          courseId: courseId, // Original course
+          forkedCourseId: forkedCourseId, // Fork ID
+          uid: user?.uid, // Current user
+        });
+
         const dataToMerge = {
           forkedCourseId: forkedCourseId,
           requestedBy: {
@@ -120,14 +139,19 @@ const FrokedCourse = ({ courseData }) => {
           posterURL: posterURL,
           shortDescription: shortDescription,
         };
-        await createMergeRequest({
+
+        const mergeRequestId = await createMergeRequest({
           courseId: courseId,
           forkedCourseData: dataToMerge,
+          forkedCourseId: forkedCourseId,
+          uid: user?.uid,
         });
-        toast.success("Merge Request Sent");
+
+        console.log("Merge request created successfully:", mergeRequestId);
+        toast.success("Merge Request Sent Successfully! The course instructor will review it.");
       } catch (error) {
-        console.log(error);
-        toast.error("Error creating Merge Request");
+        console.error("Error creating merge request:", error);
+        toast.error(`Error: ${error.message}`);
       } finally {
         setIsLoading(false);
       }

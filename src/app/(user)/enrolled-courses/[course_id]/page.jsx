@@ -68,19 +68,36 @@ const EnrolledCourse = () => {
       const regeneratedContents = JSON.parse(await res);
       // console.log(regeneratedContents?.chapterContent)
       if (!regeneratedContents?.chapterContent) {
-       throw new Error("Error Regenerating Course")
+        throw new Error("Error Regenerating Course");
       }
       setActiveChapter((prevContent) => {
         return {
-          prevContent,
+          ...prevContent,
           chapterContent: regeneratedContents?.chapterContent,
         };
       });
-      toast.success("Courrse Regerated")
-      setRegenerationPrompt("")
+      toast.success("Course Regenerated ✨");
+      setRegenerationPrompt("");
     } catch (error) {
-      console.log("Error Regenrating Course Contents");
-      toast.error("Failed to regerate",error?.message)
+      console.error("Error Regenerating Course Contents:", error);
+      
+      // Handle specific error types
+      if (error?.isQuotaError) {
+        toast.error(
+          "Daily quota exceeded. Please try again tomorrow or upgrade your API plan.",
+          { duration: 5000 }
+        );
+      } else if (error?.isRateLimitError) {
+        toast.error(
+          "Too many requests. Please wait a moment and try again.",
+          { duration: 4000 }
+        );
+      } else {
+        toast.error(
+          error?.message || "Failed to regenerate chapter content",
+          { duration: 4000 }
+        );
+      }
     } finally {
       setIsLoading(false);
     }

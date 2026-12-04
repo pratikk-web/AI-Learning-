@@ -6,19 +6,31 @@ export function useMergeRequests({ courseId }) {
   const { data, error } = useSWRSubscription(
     ["mergeRequests", courseId],
     ([, courseId], { next }) => {
-      if (!courseId) return;
+      if (!courseId) {
+        console.warn("useMergeRequests: courseId is missing");
+        return;
+      }
 
-      const collectionRef = query(collection(db, `courses/${courseId}/mergeRequests`),orderBy("createdAt","desc"));
+      console.log("Fetching merge requests for course:", courseId);
+
+      const collectionRef = query(collection(db, `courses/${courseId}/mergeRequests`), orderBy("createdAt", "desc"));
 
       const unsub = onSnapshot(
         collectionRef,
         (snapshot) => {
+          console.log(`Merge requests snapshot for ${courseId}:`, snapshot.size, "documents");
           next(
             null,
-            snapshot.empty ? null : snapshot.docs.map((snap) => ({ id: snap.id, ...snap.data() }))
+            snapshot.empty ? null : snapshot.docs.map((snap) => {
+              console.log("Merge request found:", snap.id, snap.data());
+              return { id: snap.id, ...snap.data() };
+            })
           );
         },
-        (error) => next(error, null)
+        (error) => {
+          console.error("Error fetching merge requests for course", courseId, ":", error);
+          next(error, null);
+        }
       );
 
       return () => unsub();
